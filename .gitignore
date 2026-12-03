@@ -1,0 +1,64 @@
+# Dependencies
+node_modules/
+
+# Build output
+backend-project/public/css/output.css
+
+
+# SQLite database files
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite-shm
+*.sqlite-wal
+*.db-wal
+*.db-shm
+*.sqlite3-wal
+*.sqlite3-shm
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Private keys and local credentials
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+secrets*.json
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+/.codex/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Test coverage
+coverage/
+
+# Browser test artifacts
+/.playwright-mcp/
+/test-results/
+/playwright-report/
+/G-task-2-assets/
+
+# Generated design exports and local browser evidence (keep source docs/assets)
+/docs/designs/flower-life-redesign/previews/
+/docs/designs/flower-life-redesign/runtime/
+/docs/designs/flower-life-redesign/flower-life-design.pdf
+
+# Temp files
+*.tmp
+*.swp
+
+.claude/*.local.json
+public/css/output.css
