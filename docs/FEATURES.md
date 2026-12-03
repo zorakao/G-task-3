@@ -291,3 +291,11 @@
 ### 8.3 影響與注意
 - 現行付款判定的最終來源是 QueryTradeInfo，而非 callback。
 - 若部署公開環境，建議補上 ReturnURL 驗章 + 冪等寫入，主動查詢作為補償機制。
+
+
+## 9. 測試與 Postman 交付
+
+- Unit／Integration 以不同指令執行；Vitest 預設 memory SQLite，測試模式不允許使用原開發資料庫。
+- 完整 Integration 驗證建單、收件／配送、訂單明細、運費、庫存、清車與晚期故障回滾。
+- Playwright CLI 僅使用既有3001站台，實際完成土地銀行 WebATM staging 付款與回站 paid；成功截圖不提交 Git，原購物車內容在 finally 還原。
+- OpenAPI 可轉為 Collection v2.1，使用 baseUrl／token／sessionId，登入自動保存 JWT，購物車保留 Bearer／Session 雙模式。操作見 [Postman](../postman/README.md)。

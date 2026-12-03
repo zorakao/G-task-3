@@ -2,8 +2,22 @@ const Database = require('better-sqlite3');
 const path = require('path');
 const bcrypt = require('bcrypt');
 const { v4: uuidv4 } = require('uuid');
+const fs = require('fs');
 
-const dbPath = path.join(__dirname, '..', 'database.sqlite');
+const originalDbPath = path.join(__dirname, '..', 'database.sqlite');
+const dbPath = process.env.NODE_ENV === 'test'
+  ? (process.env.TEST_DATABASE_PATH || ':memory:')
+  : originalDbPath;
+// A test must never open the live database, even through a symlink/hard link.
+if (process.env.NODE_ENV === 'test' && dbPath !== ':memory:') {
+  const resolved = path.resolve(dbPath);
+  const sameFile = fs.existsSync(resolved) && fs.existsSync(originalDbPath)
+    && fs.statSync(resolved).dev === fs.statSync(originalDbPath).dev
+    && fs.statSync(resolved).ino === fs.statSync(originalDbPath).ino;
+  if (resolved === originalDbPath || sameFile) {
+    throw new Error('Tests must not open the project database.sqlite; use :memory: or a separate temporary SQLite file');
+  }
+}
 const db = new Database(dbPath);
 
 // Enable WAL mode for better performance

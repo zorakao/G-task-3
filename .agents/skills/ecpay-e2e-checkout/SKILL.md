@@ -41,7 +41,20 @@ description: >-
 - 此流程會新增本機訂單、扣庫存並清空該帳號購物車。使用測試環境，
   先記錄既有購物車內容，避免把原有商品一起下單。
 
+## 可重複執行的 Playwright Test CLI
+
+專案已提供 `npm run test:e2e`，由 `e2e/ecpay-checkout.spec.js` 執行下列同一流程。
+該指令固定連到已啟動的 `http://localhost:3001`，沒有 webServer，不會啟動新伺服器。
+原管理員購物車會先寫 cart-backup.json，透過 API 暫時移出，finally 還原相同商品與數量
+（cart line id 可能重建）；測試期間不要同時修改同帳號購物車，只付款新測試商品。
+只允許 staging，retries=0，避免自動建立重複訂單。實際執行時請記為 Playwright Test CLI，
+不要誤記為 Playwright MCP；若有使用 MCP 操作則另記實際工具。
+CLI 成功會留下 cashier、mock、綠界付款成功與回站已付款四張圖，全部在 test-results/ecpay，
+不納入 commit。需要首次安裝瀏覽器時執行 `npx playwright install chromium`。
+
 ## Step 0 — 啟動與檢查服務
+
+使用者指定現有已啟動站台時，僅檢查服務；不得因測試失敗另啟動伺服器或切換 port。
 
 1. `curl -s -o /dev/null -w '%{http_code}' http://localhost:3001/` 應回 `200`。
 2. 確認 CSS 已編譯；缺少 `public/css/output.css` 時執行 `npm run css:build`。

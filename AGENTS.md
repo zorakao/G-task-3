@@ -10,13 +10,18 @@ backend-project — Node.js + Express + SQLite（better-sqlite3）的花卉電�
 - `npm run dev:css`：Tailwind CSS watch 模式，開發前端樣式時使用
 - `npm run css:build`：一次性編譯並壓縮 CSS
 - `npm run openapi`：由 route 內 OpenAPI 註解生成 `openapi.json`
-- `npm test`：執行 Vitest API 整合測試（固定檔案順序）
+- `npm test`：執行 Vitest Unit + Integration（隔離 SQLite，不含 E2E）
+- `npm run test:unit`：Shipping、前端邏輯、隔離／遷移、Postman 與購物車保護測試
+- `npm run test:integration`：Supertest API／DB 寫入／庫存／建單回滾測試
+- `npm run test:e2e`：Playwright 使用已啟動的 localhost:3001，實際完成綠界 staging 付款
+- `npm run postman`：更新 OpenAPI 並產生本機使用的 Postman Collection（不提交 Git）
 
 ## 關鍵規則
 - API 回應格式統一為 `{ data, error, message }`，新增端點時不可偏離此 envelope。
 - JWT 為主要登入態；購物車路由採雙模式（Bearer Token 或 `X-Session-Id`），實作時不得破壞此相容流程。
 - 後台 API 必須同時通過 `authMiddleware` 與 `adminMiddleware`，不可僅做前端頁面限制。
 - 訂單建立流程需維持 transaction 原子性（建單、建明細、扣庫存、清購物車）。
+- Unit／Integration 一律使用記憶體或獨立暫存 SQLite，不得修改原 `database.sqlite`；E2E 則使用既有站台，會新增 staging 訂單與扣庫存，原購物車先備份並於 finally 還原。
 - 功能開發使用 `docs/plans/` 記錄計畫；完成後移至 `docs/plans/archive/`。
 - 自動化測試產出的截圖不得加入 commit（包含成功、失敗、視覺比對及瀏覽器工具驗證截圖）。統一存放於被 Git 忽略的 `test-results/`，ECPay 使用 `test-results/ecpay/<YYYY-MM-DD-HHmmss>/`；文件只提交文字測試結果，需分享截圖時另存測試 artifact，不使用 `git add -f` 強制提交。
 

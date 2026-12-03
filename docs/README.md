@@ -62,7 +62,10 @@ npm run openapi
 | `npm run css:build` | 佈署前或驗證樣式編譯 | 壓縮後 CSS |
 | `npm run openapi` | 更新 API 文件輸出 | `openapi.json` |
 | `npm test` | 驗證回歸行為 | API 整合、前端行為與 Shipping 單元／遷移測試 |
-| `npm run test:unit` | 同時確認原有與 Shipping 測試 | 與 npm test 相同的完整 Vitest 測試集 |
+| `npm run test:unit` | 單元／前台邏輯／Postman 與遷移驗證 | 隔離測試，不修改開發 DB |
+| `npm run test:integration` | API、建單、寫入、庫存與回滾驗證 | Supertest + 記憶體 SQLite |
+| `npm run test:e2e` | 實際瀏覽器付款與回站驗證 | 使用已啟動3001；成功截圖不提交 |
+| `npm run postman` | 更新 API 及 Postman 交付 | openapi.json（提交）＋本機 Postman Collection（不提交） |
 
 ## 文件索引
 
@@ -72,6 +75,7 @@ npm run openapi
 | `docs/DEVELOPMENT.md` | 新增 API/DB/middleware 前 | 命名規範、模組系統、實作步驟、env 規範 |
 | `docs/FEATURES.md` | 規劃功能、對齊規格、除錯行為差異 | 功能行為、參數、錯誤碼、狀態 |
 | `docs/SHIPPING.md` | 調整運費、串接建單前 | 配送規則、模組介面、API 欄位與遷移 |
+| `postman/README.md` | 匯入 Collection、API 手動驗證前 | 變數、JWT、Session 與產生流程 |
 | `docs/TESTING.md` | 新增或修正測試 | 測試順序、依賴、helper、範例 |
 | `docs/CHANGELOG.md` | 發版或追蹤變更 | 版本紀錄與功能增量 |
 | `docs/plans/` | 開始新開發項目前 | 計畫文件撰寫與追蹤 |

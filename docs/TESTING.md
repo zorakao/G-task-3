@@ -2,19 +2,29 @@
 
 ## 1. 測試目標與策略
 
-本專案以 API 整合測試為核心：
-- 透過 Supertest 直接打 `app`（非外部 HTTP server）
-- 驗證真實路由、middleware、DB 行為
-- 覆蓋授權、驗證、資料狀態轉換與主要錯誤情境
+測試分為三層，指令不混用資料來源：
 
-不在此層處理：
-- 前端單元測試
-- E2E 瀏覽器互動測試
+| 指令 | 範圍 | 資料庫與站台 |
+| --- | --- | --- |
+| `npm run test:unit` | Shipping 純函式、前台行為、資料隔離／遷移與 Postman 驗證 | 記憶體／獨立暫存 SQLite，不需啟動網站 |
+| `npm run test:integration` | Vitest + Supertest：真實 app、路由、middleware、訂單／資料庫／庫存與失敗回滾 | 自動使用 `:memory:`，不使用原 database.sqlite |
+| `npm run test:e2e` | Playwright 瀏覽器：登入、配送結帳、土地銀行 WebATM 實際 staging 付款、回站已付款與 paid | 只使用已啟動的 http://localhost:3001；會建立訂單並扣庫存 |
+| `npm run postman` | 執行既有 OpenAPI 產生器，再轉換 Collection | 不呼叫 API、不登入、不付款 |
+| `npm test` | Unit + Integration 全部 Vitest 回歸 | 隔離 SQLite；不收錄 e2e/ |
+
+首次安裝：`npm install`，若尚無 Playwright Chromium，執行 `npx playwright install chromium`。
+E2E 沒有 webServer 設定；既有服務未啟動時直接失敗，不另外啟動伺服器。
 
 ## 2. 測試檔案表
 
 | 檔案 | 主要覆蓋 | 關鍵驗證 |
 | --- | --- | --- |
+| `test/cartFixture.test.js` | E2E 購物車保護 | 暫存／還原原商品數量、部分失敗還原與錯誤回報 |
+| `test/databaseIsolation.test.js` | 測試資料庫保護 | 測試模式拒絕開啟專案原 database.sqlite |
+| `tests/checkout.integration.test.js` | 完整購買流程與 DB 寫入 | 每案例獨立會員／商品／cart，savepoint 清除；晚期失敗回滾全部資料 |
+| `tests/frontstore.test.js` | 前端邏輯 | 登入錯誤、返回路徑、付款驗證、運費預估與配送送出 |
+| `tests/postman.test.js` | Collection 產生 | URL、認證、變數、全端點與穩定輸出 |
+| `e2e/ecpay-checkout.spec.js` | 已啟動站台實際付款 | WebATM 土地銀行、回站 paid、庫存／清車與成功截圖 |
 | `test/shipping.test.js` | Shipping 純函式 | 宅配、超商、1499／1500 邊界、附加費疊加、滿額加費與非法輸入 |
 | `test/shippingMigration.test.js` | SQLite 相容遷移 | 舊單總額與狀態不變、重啟不覆寫運費 |
 | `tests/shippingOrders.test.js` | 含運費建單 | 後端計價、讀取持久化、ECPay 金額、非法條件無副作用與整筆回滾 |
@@ -29,22 +39,34 @@
 
 單獨執行 Shipping 純函式：`npx vitest run test/shipping.test.js`。完整測試 `npm test` 同時收錄 `test/` 與 `tests/`；Shipping 計價不需 DB 或網路。完整配送規則見 [SHIPPING.md](./SHIPPING.md)。
 
-`npm run test:unit` 是相同 Vitest 測試集的執行入口，同時涵蓋原有前端行為測試、Shipping 純函式／遷移測試，以及既有 API 與新增運費訂單整合測試；此指令並非只執行純函式測試。包含資料庫操作時，請於獨立暫存專案與 SQLite 執行，避免污染開發資料。
+`test:unit` 與 `test:integration` 現已分開；先前同名指令跑全部測試的結果保留在歷史紀錄。
 
-## 3. 執行順序與依賴關係
+## 3. 測試隔離與資料生命週期
 
-`vitest.config.js` 已固定檔案順序（`fileParallelism: false`）：
-1. `tests/auth.test.js`
-2. `tests/products.test.js`
-3. `tests/cart.test.js`
-4. `tests/orders.test.js`
-5. `tests/adminProducts.test.js`
-6. `tests/adminOrders.test.js`
+- `tests/environment.js` 在任何 app 匯入前設定 `NODE_ENV=test`、`TEST_DATABASE_PATH=:memory:`，並使用測試 JWT、seed 帳密與公開 staging 金鑰，避免讀用本機私人設定。
+- `src/database.js` 在 test 模式預設記憶體 SQLite；若指定 TEST_DATABASE_PATH 指向原專案 database.sqlite（含同一檔案的 symlink／hard link），會在開啟 SQLite 前拒絕。
+- 遷移測試只用 mkdtemp 建立的 `legacy-test.sqlite`，finally 清除資料夾。一般 Vitest 記憶體資料庫隨測試程序結束釋放，不產生本機資料檔。
+- 新完整 Integration 案例在 beforeEach 建立 savepoint、測試商品，每個案例透過註冊／登入 API 建立會員；afterEach 回滾並釋放，包含成功與失敗案例的會員、cart、訂單、明細、庫存及故障 trigger。
+- 既有 API suite 仍保留其套件內流程依賴，但不再共用開發 SQLite；`fileParallelism: false` 保持序列執行。不要把檔案排序當作測試的必要前提。
+- Integration 的綠界驗證使用既有 fetch mock；真實付款只由獨立 E2E 執行。
 
-依賴重點：
-- 所有測試共用同一 SQLite 檔，彼此可能受資料狀態影響。
-- `adminProducts.test.js` 與 `adminOrders.test.js` 依賴 seed admin 帳號可登入。
-- 訂單測試會動到庫存與購物車狀態，新增案例需避免假設「資料永遠乾淨」。
+### Integration 覆蓋
+
+實際 HTTP 登入／註冊、取得商品、加入 cart、建配送訂單，檢查狀態碼與 `{data,error,message}`、orders 完整收件與配送欄位、兩筆 order_items 的品名價格數量快照、運費510／總額2990、庫存7→5及4→3、cart清空、ECPay TotalAmount。另驗證配送非法、缺地址、庫存不足時資料不變；在第二筆明細與最後清車注入故障，確認 orders、items、stock、cart 完整回滾。
+
+### E2E 執行與證據
+
+- 直接登入既有站台的 `admin@hexschool.com` / `12345678`，不啟動服務、不切換到其他 port、不用 legacy /pay 或 DB 改狀態。
+- 管理員原有 cart 會先寫入當次 cart-backup.json，經 API 暫時移出，並在 finally 還原相同商品與數量（cart line id 可能重建）。只結帳本次新商品；成功後保留 paid 訂單，新增一筆本機 staging 訂單並扣一件庫存。測試期間不要在其他分頁更動同帳號購物車。
+- 若前置清車中途失敗，已移出的品項會先還原；若還原 API 失敗，測試報錯並保留 cart-backup.json 供恢復，不默默忽略。失敗付款或已建單不自動重跑，先檢查當次結果。
+- 選超商取貨並勾偏遠與急件，預期運費510；browser 前往綠界、WebATM、土地銀行、關閉提示、mock Save、付款成功、返回商店，再查 API 確認 paid 並重新載入頁面。
+- 只允許 ECPay staging；測試攔截正式付款網域。retries=0，避免付款流程失敗後自動重複建單。
+- 當次截圖存在 `test-results/ecpay/<Asia-Tokyo-YYYY-MM-DD-HHmmss>/`：`01-cashier.jpg`、`02-mock-webatm.jpg`、`02b-payment-success.jpg`、`03-paid-order.jpg`，result.json 只保存訂單與金額，不含 token。
+- Playwright 報告位於 playwright-report，失敗截圖與 trace 位於 test-results/playwright；全部不提交 Git。若操作平台 sandbox 阻擋 Chromium 啟動，需使用允許瀏覽器程序的執行環境；不要為此另開測試伺服器。
+
+### Postman
+
+`npm run postman` 產生 `openapi.json` 與 `postman/flower-shop.postman_collection.json`。Collection 為本機產出、不提交 Git，使用 `{{baseUrl}}`、空白 token/sessionId，登入成功自動保存 JWT，購物車支援 token 或 session。操作說明見 [Postman README](../postman/README.md)。
 
 ## 4. 輔助函式說明（`tests/setup.js`）
 
@@ -136,7 +158,32 @@ describe('Example API', () => {
 - 已追蹤的測試截圖不會因 `.gitignore` 自動取消追蹤。提交前須核對暫存清單，移出新加入的截圖；既有追蹤檔依 `DEVELOPMENT.md` 移出索引。
 - 設計稿匯出與網站商品／主視覺素材另依其用途處理，不因副檔名相同就認定為測試截圖。
 
-### 最新驗證紀錄（2026-12-03）：Shipping
+### 最新驗證紀錄（2026-12-03）：完整測試流程
+
+#### Unit Test
+
+- 實際執行 `npm run test:unit`：6 份檔案、48 項通過，包含原前端15、Shipping24、遷移1、DB保護1、Postman4、購物車備份還原3。另執行預設 `npm test`，15份檔案、Unit + Integration 合計103項全通過。
+
+#### Integration Test
+
+- 實際執行 `npm run test:integration`：9 份檔案、55 項通過；完整 checkout 流程7項涵蓋登入、商品、cart、配送建單、寫入、明細、運費／總額、扣庫存與清車，以及輸入／庫存／交易中途故障。
+- Unit／Integration 在本專案直接執行，不再複製專案；環境固定 memory SQLite。執行前後 SHA-256 比對原 `database.sqlite` 與 WAL 內容完全相同。這項「不修改原 DB」保證屬於 Vitest，與下述使用真站台的 E2E 副作用分開。
+
+#### E2E Test
+
+- 實際工具為 `npm run test:e2e` 的 Playwright Test CLI／Chromium，沒有另開伺服器，直接使用已啟動的 `http://localhost:3001`。此紀錄不是 Playwright MCP 執行結果。
+- 1項完整流程通過，成功執行約18秒；訂單 `ORD-20261203-80F29`，id `6e05fef6-7f7f-42b4-888e-30379842f3ff`，紫色鬱金香1件，小計750＋超商60＋偏遠200＋急件250＝1260。
+- WebATM 選台灣土地銀行、關閉提醒、mock RC=0／MSG=交易成功／CurAmt=1260，Save 後確認綠界付款成功，再按返回商店。回站 UI 顯示已付款，API status=paid；移除 query 重新載入仍為 paid，庫存減1、測試 cart 清空。
+- 原管理員 cart 有向日葵2件，先備份暫存，finally 已還原同商品與數量，沒有一起付款。cart line id 因重新加入可能改變。
+- 成功證據位於 `test-results/ecpay/2026-12-03-202234/`：01-cashier.jpg、02-mock-webatm.jpg、02b-payment-success.jpg、03-paid-order.jpg；cart-backup.json 與不含 token 的 result.json 同目錄。均已驗證由 Git 忽略，沒有新增文件圖片連結。
+- 初次 Chromium 啟動受 macOS 沙箱 MachPort 限制，最後使用允許瀏覽器程序的執行權限完成；另修正登入／建單立即轉頁造成 response body 無法讀取的競態，改從登入態與後續實際 API 讀結果。原 cart 非空的前置檢查曾停止流程，之後加入備份還原機制。這些未完成嘗試沒有建單付款，僅最後成功執行產生上述訂單。
+
+#### Postman Collection
+
+- 實際執行 `npm run postman` 通過；既有 OpenAPI generator 重新產生最新 openapi.json，轉換為 Collection v2.1，共21個請求，JSON可解析。
+- Collection 包含 baseUrl=http://localhost:3001、空 token/sessionId，登入成功保存 JWT，會員／後台使用 Bearer，cart 使用 token／session 雙模式。測試驗證全端點覆蓋、登入 script、變數與輸出穩定，Collection 由指令重建、不納入 Git。
+
+### 2026-12-03：Shipping（測試隔離改版前）
 
 - **指定指令複驗：**新增原本缺少的 `test:unit` script 後，於獨立暫存專案 `/tmp/g-task-3-test-unit-a86zt6ts` 執行 `npm run test:unit`，退出碼0，11份測試檔、88項全部通過。其中 Shipping 純函式24項、遷移1項、運費訂單整合13項；原有測試亦全數通過。未使用開發 SQLite，未呼叫綠界付款服務。
 
@@ -193,7 +240,7 @@ describe('Example API', () => {
 npm test
 ```
 
-### 當前基線（2026-04-16）
+### 歷史基線（2026-04-16）
 - 測試檔：6
 - 測試數：34
 - 預期：全部通過

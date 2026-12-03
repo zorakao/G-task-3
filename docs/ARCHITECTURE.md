@@ -105,6 +105,14 @@
 
 | 路徑 | 用途 |
 | --- | --- |
+| `tests/environment.js` | Vitest 匯入 app 前固定記憶體 DB 與測試憑證 |
+| `tests/checkout.integration.test.js` | 註冊／登入到多商品建單，DB 寫入、庫存、清車與晚期失敗回滾 |
+| `test/databaseIsolation.test.js` | 原 database.sqlite 不可在 test 模式開啟 |
+| `test/cartFixture.test.js` | E2E 原購物車備份還原保護 |
+| `tests/postman.test.js` | 產生 Collection、JWT／Session 與端點覆蓋 |
+| `e2e/ecpay-checkout.spec.js` | Playwright Test CLI 連既有3001服務，綠界 staging 付款與回站截圖 |
+| `playwright.config.js` | 無 webServer，單 worker、無自動重試 |
+| `scripts/generate-postman.js` | OpenAPI 轉 Collection、變數與登入腳本 |
 | `test/shipping.test.js` | Shipping 純函式單元測試 |
 | `test/shippingMigration.test.js` | 舊訂單遷移與重複啟動回歸 |
 | `tests/shippingOrders.test.js` | 含運費建單、付款金額、驗證與回滾 |
@@ -125,7 +133,7 @@
 3. `app.js` 啟動時：
 - `dotenv.config()` 載入環境變數。
 - `require('./src/database')` 立刻執行 DB 初始化：
-  - 開啟 SQLite 檔案
+  - 一般執行開啟專案 SQLite；NODE_ENV=test 預設 :memory:，禁止使用原 database.sqlite，遷移案例可指定獨立 TEST_DATABASE_PATH
   - 設 `journal_mode = WAL`, `foreign_keys = ON`
   - `CREATE TABLE IF NOT EXISTS ...`
   - seed admin 與商品

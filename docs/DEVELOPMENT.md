@@ -75,6 +75,7 @@
 | 變數 | 用途 | 必要性 | 預設值 | 使用位置 |
 | --- | --- | --- | --- | --- |
 | `JWT_SECRET` | JWT 簽章 key | 必要（啟動 hard check） | 無 | `server.js`, `authRoutes`, `authMiddleware`, `cartRoutes` |
+| `TEST_DATABASE_PATH` | test 模式的獨立 SQLite 路徑；禁止原開發 DB | 測試選填 | `:memory:` | `src/database.js`、遷移測試；Vitest setup 固定 memory |
 | `PORT` | server port | 選填 | `3001` | `server.js` |
 | `BASE_URL` | ECPay 通知與返回商店的服務基底 URL | 選填 | `http://localhost:3001` | `src/services/ecpayService.js` |
 | `FRONTEND_URL` | CORS allow origin | 選填 | `http://localhost:3001`（程式 fallback） | `app.js` |
@@ -151,3 +152,13 @@ router.post('/example', handler);
 - 新費率不得重新計價既有訂單；運費保存於 orders，舊資料透過啟動遷移補欄位，重複啟動不得覆寫。
 - `test/` 放獨立模組與遷移測試，`tests/` 放 API／前端回歸；Vitest 預設會收錄兩者。
 - 規則與輸入／回應欄位見 [Shipping 文件](./SHIPPING.md)。API 改動同步 route OpenAPI 註解，再執行 `npm run openapi`，提交產出的 `openapi.json`。
+
+
+## 13. 測試流程與 API 交付
+
+- `npm run test:unit` 與 `npm run test:integration` 分別使用專用 Vitest config；`npm test` 收錄兩者，明確 include test/ 與 tests/，不執行 e2e/。
+- `tests/environment.js` 在 app 載入前設定測試環境與記憶體 SQLite。不得以 .env 的開發 DB 或私人 JWT／綠界正式金鑰測試；`src/database.js` 會拒絕 test 模式指向原 database.sqlite。
+- 完整 Integration 的每個案例自行註冊會員／登入、建立商品 fixture，savepoint 在 afterEach 回滾；成功與失敗路徑都檢查訂單、明細、庫存與購物車。故障注入要覆蓋已發生部分寫入後的回滾。
+- E2E 僅對已啟動 localhost:3001 執行，不設 webServer、不啟動第二個伺服器；會對該站新增真實 staging 訂單與扣庫存。原 cart 先備份、暫存並 finally 還原，避免一起付款；測試期間不要同時操作相同帳號。
+- `npm run postman` 須先產生最新 OpenAPI，再產生 postman/flower-shop.postman_collection.json。Collection 產物不提交 Git，使用 `npm run postman` 重建；產生器、測試與說明文件保留提交，token/sessionId 預設留空，不提交測試截圖、trace、報告或實際憑證。
+- 指令、資料副作用、瀏覽器工具與實際結果須同步記錄 TESTING.md。需要 Chromium 時使用 `npx playwright install chromium`，不要用自動啟動測試伺服器代替環境問題。

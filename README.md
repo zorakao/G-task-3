@@ -43,3 +43,19 @@ npm run start
 ```
 
 更多開發指令與測試方式請見[技術文件](./docs/README.md)。
+
+
+## 測試與 API 交付
+
+```bash
+npm run test:unit
+npm run test:integration
+npm run postman
+# 先確認既有 http://localhost:3001 已啟動；不另開測試伺服器
+npx playwright install chromium  # 首次安裝瀏覽器時執行
+npm run test:e2e
+```
+
+Vitest 自動使用隔離 SQLite，不修改原 database.sqlite。E2E 會使用現有 admin 帳號實際建立 staging 訂單與付款、扣庫存，原購物車先備份並在結束時還原。付款與回站成功截圖保存在被忽略的 test-results，不能提交 Git。
+
+執行 `npm run postman` 可於本機產生 `postman/flower-shop.postman_collection.json` 供匯入 Postman（產物不提交 Git）；[使用說明](./postman/README.md) 包含 baseUrl、JWT 自動保存與 Session 用法。[測試指南](./docs/TESTING.md) 記錄完整範圍與實際結果。

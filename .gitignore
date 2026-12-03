@@ -2,8 +2,7 @@
 node_modules/
 
 # Build output
-backend-project/public/css/output.css
-
+/public/css/output.css
 
 # SQLite database files
 *.db
@@ -15,6 +14,9 @@ backend-project/public/css/output.css
 *.db-shm
 *.sqlite3-wal
 *.sqlite3-shm
+*.db-journal
+*.sqlite-journal
+*.sqlite3-journal
 
 # Environment files
 .env
@@ -42,13 +44,31 @@ Thumbs.db
 *.log
 npm-debug.log*
 
-# Test coverage
-coverage/
+# Vitest coverage and cache
+/coverage/
+/.vitest/
 
-# Browser test artifacts
+# Playwright reports, screenshots, traces, cart backups and run result JSON
 /.playwright-mcp/
 /test-results/
 /playwright-report/
+/blob-report/
+/playwright/.cache/
+
+# Local browser authentication state (may contain cookies or JWTs)
+/playwright/.auth/
+/e2e/.auth/
+
+# Local Postman environment exports; keep documented example environments
+/postman/*.postman_environment.json
+!/postman/*.example.postman_environment.json
+
+# Generated Postman Collections (rebuild with npm run postman)
+/postman/*.postman_collection.json
+
+# Keep openapi.json, generators, documentation and test source/config files versioned.
+
+# Legacy local screenshot directory
 /G-task-2-assets/
 
 # Generated design exports and local browser evidence (keep source docs/assets)
@@ -61,4 +81,3 @@ coverage/
 *.swp
 
 .claude/*.local.json
-public/css/output.css

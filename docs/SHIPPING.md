@@ -95,7 +95,9 @@ ECPay 的 `TotalAmount` 直接使用訂單已保存的 `total_amount`，因此�
 - `npx vitest run test/shippingMigration.test.js`：舊訂單金額保存與重複遷移。
 - `npx vitest run tests/shippingOrders.test.js`：後端重算、欄位持久化、付款金額、驗證失敗與 transaction 回滾。
 - `npm test`：包含原有 API、前端與新增 `test/` 測試的完整回歸。
-- `npm run test:unit`：同一完整 Vitest 測試集的另一入口，確認原有測試與 Shipping 測試一併通過。
+- `npm run test:unit`：Shipping／前端行為／Postman 與遷移測試。
+- `npm run test:integration`：API 與配送訂單全流程，包含 DB 寫入與回滾。
+- `npm run test:e2e`：直接使用既有3001服務實際付款，會建立本機訂單與扣庫存。
 
-整合測試會操作 SQLite；使用暫存專案與獨立資料庫，避免更動開發訂單。
+Vitest 已自動使用記憶體 SQLite；不需複製專案，也不修改原 database.sqlite。遷移測試使用獨立暫存檔並自動清除。
 自動測試截圖不納入 commit，依 `TESTING.md` 的產出規範處理。
