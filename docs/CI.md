@@ -1,0 +1,31 @@
+# GitHub Actions 測試
+
+Workflow：`.github/workflows/test.yml`，名稱 `Unit and Integration Tests`。
+
+## 觸發與環境
+
+- 每次 push、pull_request 自動執行，也可於 Actions 使用 Run workflow 手動觸發。
+- GitHub-hosted `ubuntu-latest`，Node.js24，先以 `npm ci --include=dev` 安裝 lockfile。
+- [actions/checkout](https://github.com/actions/checkout) 與 [actions/setup-node](https://github.com/actions/setup-node) 使用已確認的 v6 commit SHA；Node.js24 符合目前 better-sqlite3 的 engines 條件。
+- 僅 `contents: read` 權限，不保存 checkout credentials，不需要專案 secrets 或 `.env`。
+- 設定 `NODE_ENV=test`、`TEST_DATABASE_PATH=:memory:`；測試自身也會先設定測試憑證與隔離 DB，不使用開發資料庫。
+- 安裝時設定 `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1`；不啟動服務、不執行 Playwright E2E，也不上傳報告或截圖。
+
+## 兩個測試步驟
+
+1. **Unit Test**：`npm run test:unit`。
+2. **Integration Test**：`npm run test:integration`。
+
+任一安裝或測試失敗都會使 job 失敗，沒有 continue-on-error。預設前一步失敗後停止後續步驟。
+同一 ref 有新執行時取消較舊的 run，避免過時的結果混淆；job 最長執行10分鐘。
+
+## 本機與遠端驗證
+
+- 本機使用 js-yaml 解析，加上 actionlint 驗證 Actions 結構與 expressions。
+- 乾淨副本安裝 lockfile 後，依序執行 Unit 與 Integration，不啟動額外服務。
+- 本機測試通過不代表 GitHub 已執行。workflow 與對應測試程式須先推送到儲存庫，
+  才能在 [Actions](https://github.com/zorakao/G-task-3/actions) 查看該次提交。
+- 必須對照 run 的 head_sha 與本機提交，且 completed/conclusion=success，才記錄為 GitHub 通過；
+  queued、in_progress、未推送或無紀錄都不能標示成功。
+
+實際結果與限制記於 [TESTING.md](./TESTING.md)。測試產出與 Postman Collection 依 `.gitignore` 留在本機，不加入 commit。

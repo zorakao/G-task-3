@@ -158,7 +158,26 @@ describe('Example API', () => {
 - 已追蹤的測試截圖不會因 `.gitignore` 自動取消追蹤。提交前須核對暫存清單，移出新加入的截圖；既有追蹤檔依 `DEVELOPMENT.md` 移出索引。
 - 設計稿匯出與網站商品／主視覺素材另依其用途處理，不因副檔名相同就認定為測試截圖。
 
-### 最新驗證紀錄（2026-12-03）：完整測試流程
+### 最新驗證紀錄（2026-12-03）：GitHub Actions 本機驗證
+
+#### Workflow YAML
+
+- 新增 `.github/workflows/test.yml`：push、pull_request、workflow_dispatch 觸發，Ubuntu／Node24，npm ci --include=dev 後分開 Unit Test、Integration Test 兩步。不啟動前後端服務、不執行 E2E，也不上傳產物。
+- js-yaml 解析與 actionlint v1.7.12 檢查通過；官方 actions 固定已確認 v6 的 commit SHA，權限 contents:read。
+
+#### Unit Test
+
+- 在乾淨 git archive 副本 `/tmp/g-task-3-ci-validation-68jug021`、Node v24.13.0／macOS，先依 lockfile 完成 npm ci --include=dev，再以 workflow 相同環境與指令執行 `npm run test:unit`：6份測試檔、48項全部通過。
+
+#### Integration Test
+
+- 接續執行 `npm run test:integration`：9份測試檔、55項全部通過。使用 memory SQLite，不啟動網站；原專案 database.sqlite 與 WAL 的 SHA-256 在驗證前後完全相同。
+
+#### GitHub Actions 狀態
+
+- 這是本機乾淨安裝驗證，並非 Ubuntu GitHub runner 的實際結果。遠端尚待推送 workflow 後產生 run，不能標示 Actions 已通過。判定方式見 [CI.md](./CI.md)。
+
+### 2026-12-03：完整測試流程
 
 #### Unit Test
 

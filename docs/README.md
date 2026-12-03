@@ -77,6 +77,7 @@ npm run openapi
 | `docs/SHIPPING.md` | 調整運費、串接建單前 | 配送規則、模組介面、API 欄位與遷移 |
 | `postman/README.md` | 匯入 Collection、API 手動驗證前 | 變數、JWT、Session 與產生流程 |
 | `docs/TESTING.md` | 新增或修正測試 | 測試順序、依賴、helper、範例 |
+| `docs/CI.md` | 修改或查看 GitHub Actions | push／PR 觸發、Node24、Unit／Integration 與遠端結果判定 |
 | `docs/CHANGELOG.md` | 發版或追蹤變更 | 版本紀錄與功能增量 |
 | `docs/plans/` | 開始新開發項目前 | 計畫文件撰寫與追蹤 |
 | `docs/plans/archive/` | 功能完成後 | 歸檔已完成計畫 |

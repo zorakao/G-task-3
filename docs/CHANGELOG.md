@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### Added
+- GitHub Actions Unit／Integration workflow：push、PR 與手動觸發，Ubuntu／Node24，隔離 SQLite，不啟動服務或執行 E2E。
 - 完整測試流程：獨立記憶體 SQLite Integration、既有3001站台 Playwright 綠界付款與成功截圖、OpenAPI 轉 Postman Collection；分開 test:unit／test:integration／test:e2e／postman 指令。測試模式禁止原資料庫，E2E 備份還原原購物車。
 - Shipping 獨立模組、宅配／超商與偏遠／急件計價；建單保存商品小計與運費，ECPay 收取含運費總額。新增 test/ 單元與遷移測試及訂單整合回歸；前台提供配送選項與費用摘要，舊單金額保持不變。
 - 以 Pencil MCP 完成前台重新設計：18 張桌面／手機頁面、3 張關鍵狀態板、共用元件與視覺變數；交付見 `docs/designs/flower-life-redesign/README.md`。此為設計稿，尚未套用至網站程式。

@@ -47,6 +47,8 @@ npm run start
 
 ## 測試與 API 交付
 
+GitHub Actions 設定見 `.github/workflows/test.yml`：push／PR 時以兩個獨立步驟執行 Unit 與 Integration，不啟動服務或執行 E2E。[CI 說明](./docs/CI.md) · [Actions 執行紀錄](https://github.com/zorakao/G-task-3/actions)
+
 ```bash
 npm run test:unit
 npm run test:integration
