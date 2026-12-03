@@ -29,3 +29,27 @@ Workflow：`.github/workflows/test.yml`，名稱 `Unit and Integration Tests`。
   queued、in_progress、未推送或無紀錄都不能標示成功。
 
 實際結果與限制記於 [TESTING.md](./TESTING.md)。測試產出與 Postman Collection 依 `.gitignore` 留在本機，不加入 commit。
+
+## 使用 gh 查閱結果
+
+先以 `gh auth status` 確認登入，再查詢最新 run：
+
+```bash
+gh run list --repo zorakao/G-task-3 --workflow test.yml --branch main --limit 5
+```
+
+將 `RUN_ID` 換成清單中的 id，檢查提交與每個測試步驟；仍在執行時可等待結束：
+
+```bash
+gh run view RUN_ID --repo zorakao/G-task-3 --json headSha,status,conclusion,jobs,url
+gh run watch RUN_ID --repo zorakao/G-task-3 --exit-status
+```
+
+`--exit-status` 在遠端失敗時回傳非零退出碼。只把 headSha 對應目標提交、最終 success 的 run 記為通過；歷史成功不代表之後每個提交都已通過。
+
+
+## 已驗證的遠端執行（2026-12-03）
+
+[run 47117130460](https://github.com/zorakao/G-task-3/actions/runs/47117130460) 對應 commit `85d5199afb04a9493a28efa6f2581f857f6dbd36`，
+已由 gh 核對 status=completed／conclusion=success。Unit 48項、Integration 55項全部通過，
+安裝與兩個測試步驟皆成功；未執行 E2E。完成時間為 Asia/Tokyo 22:34:56。

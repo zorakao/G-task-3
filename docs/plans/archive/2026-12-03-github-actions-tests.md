@@ -16,7 +16,7 @@
 
 - [x] 建立 workflow 與文件。
 - [x] 驗證 YAML／workflow 與本機 Unit、Integration。
-- [ ] 推送並確認 GitHub Actions 實際結論；若環境禁止推送，明確記錄待使用者推送，保留具體可審查結果。
+- [x] 使用者手動推送後，透過 gh 確認 GitHub Actions 實際結論。
 
 
 ## 本機驗證
@@ -24,4 +24,11 @@
 - js-yaml 解析與 actionlint v1.7.12 通過；兩個 run steps 分別為 Unit、Integration，無 E2E／服務。
 - 於乾淨 git archive 副本 `/tmp/g-task-3-ci-validation-68jug021` 使用 Node24，依序執行 npm ci --include=dev、test:unit、test:integration。
 - Unit 6份／48項、Integration 9份／55項通過；原 SQLite 與 WAL 內容指紋相同。
-- 遠端驗證尚待包含此 workflow 的提交上傳後執行；本機成功不代表 GitHub Actions 已成功。
+- Codex 執行環境禁止推送；使用者手動推送後，已透過 gh 確認遠端 main 與 run head_sha 對應 commit `85d5199afb04a9493a28efa6f2581f857f6dbd36`。
+
+## 遠端結果
+
+- [run 47117130460](https://github.com/zorakao/G-task-3/actions/runs/47117130460)：completed／success，Ubuntu Node24 job 成功。
+- Unit Test：6份／48項；Integration Test：9份／55項，遠端步驟與日誌均已核對。
+- 完成時間：2026-12-03 22:34:56（Asia/Tokyo）。未執行 E2E、不啟動服務。
+- docs/TESTING.md 與 docs/CI.md 已補上實際遠端驗證紀錄，計畫歸檔。

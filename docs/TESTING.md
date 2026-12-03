@@ -158,7 +158,7 @@ describe('Example API', () => {
 - 已追蹤的測試截圖不會因 `.gitignore` 自動取消追蹤。提交前須核對暫存清單，移出新加入的截圖；既有追蹤檔依 `DEVELOPMENT.md` 移出索引。
 - 設計稿匯出與網站商品／主視覺素材另依其用途處理，不因副檔名相同就認定為測試截圖。
 
-### 最新驗證紀錄（2026-12-03）：GitHub Actions 本機驗證
+### 最新驗證紀錄（2026-12-03）：GitHub Actions 本機與遠端驗證
 
 #### Workflow YAML
 
@@ -175,7 +175,9 @@ describe('Example API', () => {
 
 #### GitHub Actions 狀態
 
-- 這是本機乾淨安裝驗證，並非 Ubuntu GitHub runner 的實際結果。遠端尚待推送 workflow 後產生 run，不能標示 Actions 已通過。判定方式見 [CI.md](./CI.md)。
+- 使用者手動推送並完成 gh 登入後，已透過 `gh run list`、`gh run view --json` 與 `gh run view --log` 確認遠端 main 與 head_sha 均為 `85d5199afb04a9493a28efa6f2581f857f6dbd36`。
+- [GitHub Actions run 47117130460](https://github.com/zorakao/G-task-3/actions/runs/47117130460)：status=completed、conclusion=success；Ubuntu／Node24 job 的安裝、Unit Test、Integration Test 步驟均成功。
+- 遠端日誌核對 Unit 6份／48項、Integration 9份／55項全通過；完成時間為2026-12-03 22:34:56（Asia/Tokyo）。未執行 E2E 或啟動服務。判定方式見 [CI.md](./CI.md)。
 
 ### 2026-12-03：完整測試流程
 

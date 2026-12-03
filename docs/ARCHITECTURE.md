@@ -5,7 +5,7 @@
 本系統採用單體 Node.js 應用：
 - `Express` 同時提供 API 與 EJS 頁面路由
 - `SQLite (better-sqlite3)` 直接由應用層存取，無 ORM
-- 前端互動以 `Vue 3 CDN` + `fetch` 呼叫 API
+- 前端互動以本機 `public/vendor/vue.global.prod.js` 的 Vue 3 + `fetch` 呼叫 API
 - 驗證採 JWT；購物車為 JWT/Session Header 雙模式
 
 高層流程：
@@ -24,10 +24,12 @@
 | `server.js` | 啟動 server 與輸出 port | 未設定 `JWT_SECRET` 直接 `process.exit(1)` |
 | `app.js` | Express 組裝入口 | 先載入 DB，再掛 middleware/routes/404/error handler |
 | `package.json` | 指令與依賴定義 | `start` 會先 `css:build` |
-| `.env.example` | 環境變數範本 | 含 JWT、admin seed、ECPay 預留參數 |
+| `.env.example` | 環境變數範本 | 含 JWT、admin seed 與 ECPay staging 設定 |
 | `swagger-config.js` | OpenAPI 基礎定義 | 定義 `bearerAuth` 與 `sessionId` security scheme |
 | `generate-openapi.js` | 產生 `openapi.json` | 讀取 route 內 `@openapi` 註解 |
-| `vitest.config.js` | 測試框架設定 | 關閉 file parallel，固定測試順序 |
+| `vitest.config.js` | 共用 Vitest 設定 | 關閉 file parallel，明確收錄 test/ 與 tests/，在 app 匯入前套用測試環境 |
+| `vitest.unit.config.js` / `vitest.integration.config.js` | 分開 Unit 與 Integration | 皆使用記憶體／獨立暫存 SQLite，不啟動服務 |
+| `.github/workflows/test.yml` | GitHub Actions CI | push／PR／手動觸發；Node24、npm ci 後分開執行兩組測試，不執行 E2E |
 
 ### 2.2 後端程式
 

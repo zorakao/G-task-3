@@ -162,3 +162,4 @@ router.post('/example', handler);
 - E2E 僅對已啟動 localhost:3001 執行，不設 webServer、不啟動第二個伺服器；會對該站新增真實 staging 訂單與扣庫存。原 cart 先備份、暫存並 finally 還原，避免一起付款；測試期間不要同時操作相同帳號。
 - `npm run postman` 須先產生最新 OpenAPI，再產生 postman/flower-shop.postman_collection.json。Collection 產物不提交 Git，使用 `npm run postman` 重建；產生器、測試與說明文件保留提交，token/sessionId 預設留空，不提交測試截圖、trace、報告或實際憑證。
 - 指令、資料副作用、瀏覽器工具與實際結果須同步記錄 TESTING.md。需要 Chromium 時使用 `npx playwright install chromium`，不要用自動啟動測試伺服器代替環境問題。
+- GitHub Actions 定義於 `.github/workflows/test.yml`，只執行 Unit／Integration，不需要 `.env`、secrets 或服務。推送後以 gh 核對 headSha、兩個測試步驟與最終結論；操作與已通過紀錄見 [CI.md](./CI.md)，不可用本機通過代替遠端結果。

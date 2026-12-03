@@ -17,6 +17,7 @@
 | 訂單與付款 | ✅ 完成 | ECPay AIO 導轉 + QueryTradeInfo 主動驗證已上線 |
 | 後台商品管理 | ✅ 完成 | 管理員商品 CRUD 與刪除保護可用 |
 | 後台訂單管理 | ✅ 完成 | 管理員訂單列表、狀態篩選、詳情可用 |
+| 測試與 CI | ✅ 完成 | 隔離 SQLite 的 Unit／Integration；GitHub Actions 已實際通過，見 [CI 紀錄](./CI.md) |
 | 真實 callback 驗章流程 | 🚧 進行中 | 本地模式以主動查詢為主，公開網域 callback 尚未作為主流程 |
 
 ## 1. Auth（完成）
@@ -299,3 +300,5 @@
 - 完整 Integration 驗證建單、收件／配送、訂單明細、運費、庫存、清車與晚期故障回滾。
 - Playwright CLI 僅使用既有3001站台，實際完成土地銀行 WebATM staging 付款與回站 paid；成功截圖不提交 Git，原購物車內容在 finally 還原。
 - OpenAPI 可轉為 Collection v2.1，使用 baseUrl／token／sessionId，登入自動保存 JWT，購物車保留 Bearer／Session 雙模式。操作見 [Postman](../postman/README.md)。
+- Postman Collection、E2E 截圖、報告、trace 與 cart 備份為本機產物，不提交 Git；保留產生器、測試原始碼、設定及文字說明。
+- `.github/workflows/test.yml` 在 push／PR／手動觸發時，依序安裝依賴、執行 Unit、Integration，不啟動前後端服務或 E2E。commit `85d5199` 的 [run 47117130460](https://github.com/zorakao/G-task-3/actions/runs/47117130460) 已確認 success：Unit48／Integration55。
